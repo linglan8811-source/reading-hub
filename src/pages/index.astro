@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostList from '../components/PostList.astro';
+import { getSortedPosts } from '../lib/posts';
+
+const posts = await getSortedPosts();
+const totalChunks = posts.reduce((n, p) => n + (p.data.chunks?.length ?? 0), 0);
+---
+<BaseLayout>
+	<section class="hero">
+		<h1>Reading Hub</h1>
+		<p>Talks, articles and notes turned into read-aloud English, with reusable phrases highlighted.</p>
+		<p class="meta">{posts.length} {posts.length === 1 ? "post" : "posts"} · {totalChunks} chunks collected</p>
+	</section>
+	<PostList posts={posts} />
+</BaseLayout>

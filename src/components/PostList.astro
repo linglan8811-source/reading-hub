@@ -1,0 +1,29 @@
+---
+import { coverFor, formatDate, readingStats, url, type Post } from '../lib/posts';
+
+interface Props { posts: Post[] }
+const { posts } = Astro.props;
+---
+<ul class="post-list">
+	{posts.map((post) => {
+		const cover = coverFor(post);
+		const { minutes } = readingStats(post.body ?? '');
+		const chunkCount = post.data.chunks?.length ?? 0;
+		return (
+			<li class="post-card">
+				<a href={url(`posts/${post.id}/`)}>
+					{cover && <img class="post-card-cover" src={cover} alt="" loading="lazy" />}
+					<div class="post-card-body">
+						<h2>{post.data.title}</h2>
+						{post.data.description && <p>{post.data.description}</p>}
+						<div class="meta">
+							<span>{formatDate(post.data.date)}</span>
+							<span>{minutes} min read</span>
+							{chunkCount > 0 && <span class="badge">{chunkCount} chunks</span>}
+						</div>
+					</div>
+				</a>
+			</li>
+		);
+	})}
+</ul>

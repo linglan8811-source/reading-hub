@@ -1,0 +1,224 @@
+:root {
+	--bg: #fbf8f3;
+	--surface: #ffffff;
+	--text: #1f1d1a;
+	--muted: #6b655c;
+	--border: #e7e0d5;
+	--accent: #b45309;
+	--mark: #fde68a;
+	--mark-strong: #fbbf24;
+	--tip-bg: #1f1d1a;
+	--tip-text: #fdfaf5;
+	--c-chunk: #2563eb;
+	--c-collocation: #059669;
+	--c-formulaic: #9333ea;
+	--c-frame: #dc2626;
+	--serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Songti SC', serif;
+	--sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+	color-scheme: light;
+}
+[data-theme='dark'] {
+	--bg: #161513;
+	--surface: #1f1d1a;
+	--text: #ebe6dd;
+	--muted: #a39b8f;
+	--border: #33302b;
+	--accent: #f59e0b;
+	--mark: rgba(251, 191, 36, 0.28);
+	--mark-strong: rgba(251, 191, 36, 0.55);
+	--tip-bg: #f5efe4;
+	--tip-text: #1f1d1a;
+	--c-chunk: #60a5fa;
+	--c-collocation: #34d399;
+	--c-formulaic: #c084fc;
+	--c-frame: #f87171;
+	color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+	margin: 0;
+	background: var(--bg);
+	color: var(--text);
+	font-family: var(--sans);
+	line-height: 1.6;
+}
+a { color: var(--accent); }
+main { max-width: 46rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+h1, h2, h3 { line-height: 1.25; }
+.meta { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; color: var(--muted); font-size: 0.85rem; }
+
+/* Header / footer */
+.site-header {
+	position: sticky; top: 0; z-index: 10;
+	display: flex; justify-content: space-between; align-items: center;
+	padding: 0.75rem 1.25rem;
+	background: color-mix(in srgb, var(--bg) 88%, transparent);
+	backdrop-filter: blur(8px);
+	border-bottom: 1px solid var(--border);
+}
+.brand { font-weight: 700; color: var(--text); text-decoration: none; }
+.site-header nav { display: flex; gap: 1rem; align-items: center; }
+.site-header nav a { color: var(--muted); text-decoration: none; font-size: 0.95rem; }
+.site-header nav a:hover { color: var(--text); }
+.theme-toggle {
+	border: 1px solid var(--border); background: var(--surface); color: var(--text);
+	border-radius: 999px; width: 2rem; height: 2rem; cursor: pointer; font-size: 1rem;
+}
+.site-footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 2rem 1rem 3rem; }
+
+/* Home */
+.hero h1 { font-family: var(--serif); font-size: 2.2rem; margin: 1rem 0 0.25rem; }
+.hero p { margin: 0.25rem 0; color: var(--muted); }
+.post-list { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; gap: 1rem; }
+.post-card a {
+	display: flex; gap: 1rem; padding: 0.9rem; text-decoration: none; color: inherit;
+	background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+	transition: border-color 0.15s, transform 0.15s;
+}
+.post-card a:hover { border-color: var(--accent); transform: translateY(-1px); }
+.post-card-cover { width: 9rem; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; flex-shrink: 0; }
+.post-card h2 { font-family: var(--serif); font-size: 1.15rem; margin: 0 0 0.3rem; }
+.post-card p { margin: 0 0 0.5rem; color: var(--muted); font-size: 0.92rem; }
+.badge {
+	background: var(--mark); color: var(--text); padding: 0 0.5rem; border-radius: 999px; font-size: 0.78rem;
+}
+@media (max-width: 560px) {
+	.post-card a { flex-direction: column; }
+	.post-card-cover { width: 100%; }
+}
+
+/* Tags */
+.tags, .tag-cloud { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; padding: 0; margin: 0.75rem 0 0; }
+.tag {
+	font-size: 0.82rem; text-decoration: none; color: var(--muted);
+	border: 1px solid var(--border); border-radius: 999px; padding: 0.1rem 0.6rem;
+}
+.tag:hover { color: var(--accent); border-color: var(--accent); }
+
+/* Article */
+.article-cover { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; border-radius: 12px; }
+.article-header h1 { font-family: var(--serif); font-size: clamp(1.7rem, 5vw, 2.4rem); margin: 1rem 0 0.5rem; }
+.lede { font-size: 1.1rem; color: var(--muted); margin: 0 0 0.75rem; }
+.article-body {
+	font-family: var(--serif); font-size: 1.22rem; line-height: 1.8; margin-top: 2rem;
+}
+.article-body h2 { font-size: 1.45rem; margin: 2.5rem 0 0.75rem; }
+.article-body img { max-width: 100%; height: auto; border-radius: 8px; }
+.article-body blockquote {
+	margin: 1.5rem 0; padding: 0.25rem 1.25rem; border-left: 3px solid var(--accent); color: var(--muted);
+}
+.article-body pre { overflow-x: auto; font-size: 0.85rem; padding: 1rem; border-radius: 8px; }
+.article-body hr { border: none; border-top: 1px solid var(--border); margin: 2.5rem 0; }
+
+/* Chunk highlights + tooltip */
+.chunk-highlight {
+	position: relative; background: var(--mark); color: inherit;
+	border-radius: 3px; padding: 0 2px; cursor: pointer;
+	box-decoration-break: clone; -webkit-box-decoration-break: clone;
+	transition: background 0.2s;
+}
+.chunk-highlight:hover, .chunk-highlight.open, .chunk-highlight:focus-visible { background: var(--mark-strong); outline: none; }
+.chunk-highlight.flash { animation: flash 1.2s ease; }
+@keyframes flash { 0%, 50% { box-shadow: 0 0 0 4px var(--mark-strong); } 100% { box-shadow: none; } }
+.chunk-tooltip {
+	position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%);
+	width: max-content; max-width: min(20rem, 80vw); z-index: 20;
+	background: var(--tip-bg); color: var(--tip-text);
+	font-family: var(--sans); font-size: 0.88rem; line-height: 1.45; text-align: left;
+	padding: 0.6rem 0.75rem; border-radius: 8px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
+	display: flex; flex-direction: column; gap: 0.2rem;
+	visibility: hidden; opacity: 0; transition: opacity 0.15s; pointer-events: none;
+}
+.chunk-tooltip strong { font-weight: 600; }
+.tip-example { opacity: 0.8; font-size: 0.82rem; font-style: italic; }
+.chunk-tooltip .type-badge { align-self: flex-start; }
+@media (hover: hover) {
+	.chunk-highlight:hover .chunk-tooltip { visibility: visible; opacity: 1; }
+}
+.chunk-highlight.open .chunk-tooltip { visibility: visible; opacity: 1; }
+/* Phones: tooltip becomes a bottom sheet so it never runs off-screen. */
+@media (max-width: 640px) {
+	.chunk-tooltip {
+		position: fixed; left: 0.75rem; right: 0.75rem; bottom: calc(0.75rem + env(safe-area-inset-bottom));
+		transform: none; max-width: none; width: auto; font-size: 1rem; padding: 0.9rem 1rem;
+	}
+}
+
+/* Type badges */
+.type-badge {
+	font-family: var(--sans); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase;
+	padding: 0.05rem 0.45rem; border-radius: 4px; color: #fff; background: var(--c-chunk);
+}
+.type-collocation { background: var(--c-collocation); }
+.type-formulaic { background: var(--c-formulaic); }
+.type-sentence-frame { background: var(--c-frame); }
+[data-theme='dark'] .type-badge { color: #111; }
+
+/* Study bar (above the article) */
+.study-bar {
+	display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem 1rem;
+	margin-top: 1.25rem; padding: 0.6rem 0.9rem; font-size: 0.88rem; color: var(--muted);
+	background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+}
+.legend-mark { background: var(--mark); color: var(--text); border-radius: 3px; padding: 0 3px; }
+.quiz-toggle { cursor: pointer; white-space: nowrap; }
+
+/* Notes beside each paragraph */
+.para-row > :first-child { margin-top: 0; }
+.para-row { margin: 1.2em 0; }
+.para-notes { display: grid; gap: 0.5rem; margin-top: 0.75rem; font-family: var(--sans); }
+.note-card {
+	background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--mark-strong);
+	border-radius: 8px; padding: 0.5rem 0.7rem; font-size: 0.9rem; line-height: 1.45;
+	transition: border-color 0.15s, box-shadow 0.15s;
+}
+.note-card.linked { border-color: var(--mark-strong); box-shadow: 0 0 0 2px var(--mark); }
+.note-head { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+.note-phrase {
+	font: 600 0.98rem var(--serif); color: var(--text); background: none; border: none; padding: 0;
+	cursor: pointer; text-align: left;
+}
+.note-phrase:hover { color: var(--accent); }
+.note-card p { margin: 0.2rem 0 0; }
+.note-meaning { font-weight: 500; }
+.note-example { color: var(--text); opacity: 0.85; font-style: italic; }
+.note-example::before { content: 'e.g. '; font-style: normal; opacity: 0.6; }
+.note-example b { font-weight: 650; }
+.note-tip { color: var(--muted); font-size: 0.82rem; }
+.chunk-highlight.linked { background: var(--mark-strong); }
+
+/* Wide screens: notes sit in a column to the right of their paragraph. */
+main.wide { max-width: 74rem; }
+main.wide .article-header, main.wide .post-nav, main.wide .article-body > :not(.para-row) { max-width: 44rem; }
+@media (min-width: 1100px) {
+	.para-row { display: grid; grid-template-columns: minmax(0, 44rem) minmax(16rem, 1fr); gap: 2.25rem; align-items: start; }
+	.para-row > :first-child { margin-bottom: 0; }
+	.para-notes { margin-top: 0.3rem; }
+	/* The note is right beside the text, so the hover tooltip is redundant here. */
+	.chunk-tooltip { display: none; }
+}
+/* Phones and narrow windows: compact cards under the paragraph; tap a card for the example. */
+@media (max-width: 1099px) {
+	.para-notes { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+	.note-card:not(.revealed) .note-example, .note-card:not(.revealed) .note-tip { display: none; }
+	.note-card { cursor: pointer; }
+	.note-card:not(.revealed)::after { content: 'tap for example'; display: block; font-size: 0.72rem; color: var(--muted); margin-top: 0.15rem; }
+}
+
+/* Quiz mode: hide meanings/examples until the card is tapped. */
+.quiz .note-card:not(.revealed) .note-meaning,
+.quiz .note-card:not(.revealed) .note-example,
+.quiz .note-card:not(.revealed) .note-tip {
+	color: transparent; background: var(--border); border-radius: 4px; user-select: none;
+}
+.quiz .note-card:not(.revealed) .note-example b { color: transparent; }
+.quiz .note-card { cursor: pointer; }
+.quiz .note-card:not(.revealed)::after { content: 'tap to reveal'; display: block; font-size: 0.72rem; color: var(--muted); margin-top: 0.15rem; }
+.quiz .chunk-tooltip { display: none; }
+
+/* Prev / next */
+.post-nav { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; font-size: 0.92rem; }
+.post-nav a { text-decoration: none; max-width: 48%; }
+.post-nav a:last-child { text-align: right; }

@@ -1,0 +1,195 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { coverFor, formatDate, getSortedPosts, readingStats, url, type Post } from '../../lib/posts';
+
+export async function getStaticPaths() {
+	const posts = await getSortedPosts();
+	return posts.map((post, i) => ({
+		params: { slug: post.id },
+		props: { post, newer: posts[i - 1], older: posts[i + 1] },
+	}));
+}
+
+interface Props { post: Post; newer?: Post; older?: Post }
+const { post, newer, older } = Astro.props;
+const { Content } = await render(post);
+const d = post.data;
+const cover = coverFor(post);
+const { minutes, words } = readingStats(post.body ?? '');
+const chunks = d.chunks ?? [];
+---
+<BaseLayout title={d.title} description={d.description} wide={chunks.length > 0}>
+	<article class="article">
+		<header class="article-header">
+			{cover && <img class="article-cover" src={cover} alt="" />}
+			<h1>{d.title}</h1>
+			{d.description && <p class="lede">{d.description}</p>}
+			<div class="meta">
+				<span>{formatDate(d.date)}</span>
+				<span>{minutes} min · {words.toLocaleString()} words</span>
+				{d.speaker && <span>🎙 {d.speaker}</span>}
+				{d.format && <span>{d.format}</span>}
+				{d.source && <a href={d.source} target="_blank" rel="noopener">Source ↗</a>}
+			</div>
+			{d.tags.length > 0 && (
+				<div class="tags">{d.tags.map((t) => <a class="tag" href={url(`tags/${t}/`)}>#{t}</a>)}</div>
+			)}
+			{chunks.length > 0 && (
+				<div class="study-bar">
+					<span><mark class="legend-mark">{chunks.length} phrases</mark> explained next to each paragraph</span>
+					<label class="quiz-toggle"><input type="checkbox" id="quiz-mode" /> Quiz me (hide meanings)</label>
+				</div>
+			)}
+		</header>
+
+		<div class="article-body" data-chunks={JSON.stringify(chunks)}>
+			<Content />
+		</div>
+
+		<nav class="post-nav">
+			{newer ? <a href={url(`posts/${newer.id}/`)}>← {newer.data.title}</a> : <span />}
+			{older ? <a href={url(`posts/${older.id}/`)}>{older.data.title} →</a> : <span />}
+		</nav>
+	</article>
+
+	<script>
+		type Chunk = { text: string; type?: string; meaning: string; example?: string; note?: string };
+		const LABEL: Record<string, string> = {
+			chunk: 'Chunk', collocation: 'Collocation', formulaic: 'Formulaic', 'sentence-frame': 'Frame',
+		};
+		const SKIP = new Set(['SCRIPT', 'STYLE', 'CODE', 'PRE', 'MARK', 'A', 'ASIDE']);
+		const isWordChar = (ch: string | undefined) => !!ch && /[\p{L}\p{N}]/u.test(ch);
+		// Markdown turns ' and " into curly quotes; compare on a same-length normalised form.
+		const norm = (s: string) =>
+			s.toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+
+		const body = document.querySelector<HTMLElement>('.article-body');
+		const chunks: Chunk[] = JSON.parse(body?.dataset.chunks ?? '[]');
+
+		function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) {
+			const e = document.createElement(tag);
+			if (cls) e.className = cls;
+			if (text) e.textContent = text;
+			return e;
+		}
+
+		function textNodes(root: Node): Text[] {
+			const out: Text[] = [];
+			const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+				acceptNode(n) {
+					for (let p = n.parentElement; p && p !== root; p = p.parentElement) {
+						if (SKIP.has(p.tagName)) return NodeFilter.FILTER_REJECT;
+					}
+					return NodeFilter.FILTER_ACCEPT;
+				},
+			});
+			while (walker.nextNode()) out.push(walker.currentNode as Text);
+			return out;
+		}
+
+		/** Example sentence with the phrase in bold (if it appears verbatim). */
+		function exampleEl(chunk: Chunk): HTMLElement {
+			const p = el('p', 'note-example');
+			const ex = chunk.example!;
+			const i = norm(ex).indexOf(norm(chunk.text));
+			if (i === -1) { p.textContent = ex; return p; }
+			p.append(ex.slice(0, i), el('b', '', ex.slice(i, i + chunk.text.length)), ex.slice(i + chunk.text.length));
+			return p;
+		}
+
+		/** Wrap the first whole-word, case-insensitive match of chunk.text. */
+		function highlight(chunk: Chunk): HTMLElement | null {
+			const needle = norm(chunk.text);
+			for (const node of textNodes(body!)) {
+				const hay = norm(node.data);
+				let i = hay.indexOf(needle);
+				while (i !== -1 && (isWordChar(hay[i - 1]) || isWordChar(hay[i + needle.length]))) {
+					i = hay.indexOf(needle, i + 1);
+				}
+				if (i === -1) continue;
+				const match = node.splitText(i);
+				match.splitText(needle.length);
+				const mark = el('mark', 'chunk-highlight');
+				mark.tabIndex = 0;
+				const tip = el('span', 'chunk-tooltip');
+				tip.setAttribute('role', 'tooltip');
+				if (chunk.type) tip.append(el('span', `type-badge type-${chunk.type}`, LABEL[chunk.type]));
+				tip.append(el('strong', 'tip-meaning', chunk.meaning));
+				if (chunk.example) tip.append(el('span', 'tip-example', chunk.example));
+				match.replaceWith(mark);
+				mark.append(match, tip);
+				return mark;
+			}
+			return null;
+		}
+
+		/** The note card shown beside (or under) the paragraph. */
+		function card(chunk: Chunk, mark: HTMLElement): HTMLElement {
+			const c = el('div', 'note-card');
+			const head = el('div', 'note-head');
+			const phrase = el('button', 'note-phrase', chunk.text);
+			phrase.type = 'button';
+			head.append(phrase);
+			if (chunk.type) head.append(el('span', `type-badge type-${chunk.type}`, LABEL[chunk.type]));
+			c.append(head, el('p', 'note-meaning', chunk.meaning));
+			if (chunk.example) c.append(exampleEl(chunk));
+			if (chunk.note) c.append(el('p', 'note-tip', chunk.note));
+
+			// Link card ↔ highlight.
+			const on = () => { c.classList.add('linked'); mark.classList.add('linked'); };
+			const off = () => { c.classList.remove('linked'); mark.classList.remove('linked'); };
+			for (const target of [c, mark]) {
+				target.addEventListener('mouseenter', on);
+				target.addEventListener('mouseleave', off);
+			}
+			phrase.addEventListener('click', (e) => {
+				e.stopPropagation();
+				mark.scrollIntoView({ behavior: 'smooth', block: 'center' });
+				mark.classList.add('flash');
+				setTimeout(() => mark.classList.remove('flash'), 1200);
+			});
+			c.addEventListener('click', () => c.classList.toggle('revealed'));
+			return c;
+		}
+
+		if (body && chunks.length) {
+			const marks = new Map<HTMLElement, Chunk>();
+			[...chunks].sort((a, b) => b.text.length - a.text.length).forEach((c) => {
+				const m = highlight(c);
+				if (m) marks.set(m, c);
+				else console.warn('[chunks] not found in body:', c.text);
+			});
+
+			// Group highlights by their top-level block, then put notes beside that block.
+			const blocks = [...body.children] as HTMLElement[];
+			for (const block of blocks) {
+				const inBlock = [...block.querySelectorAll<HTMLElement>('mark.chunk-highlight')];
+				if (!inBlock.length) continue;
+				const row = el('div', 'para-row');
+				const notes = el('aside', 'para-notes');
+				notes.setAttribute('aria-label', 'Phrases in this paragraph');
+				inBlock.forEach((m) => notes.append(card(marks.get(m)!, m)));
+				block.replaceWith(row);
+				row.append(block, notes);
+			}
+
+			// Tap/click a highlight: tooltip on small screens, jump to its card on wide ones.
+			const closeAll = (except?: Element) =>
+				document.querySelectorAll('.chunk-highlight.open').forEach((m) => m !== except && m.classList.remove('open'));
+			document.addEventListener('click', (e) => {
+				const mark = (e.target as Element).closest('.chunk-highlight');
+				closeAll(mark ?? undefined);
+				mark?.classList.toggle('open');
+			});
+			document.addEventListener('keydown', (e) => e.key === 'Escape' && closeAll());
+
+			// Quiz mode: blur meanings and examples until a card is tapped.
+			const quiz = document.getElementById('quiz-mode') as HTMLInputElement | null;
+			quiz?.addEventListener('change', () => {
+				body.classList.toggle('quiz', quiz.checked);
+				body.querySelectorAll('.note-card.revealed').forEach((c) => c.classList.remove('revealed'));
+			});
+		}
+	</script>
+</BaseLayout>
